@@ -4,6 +4,9 @@ from pathlib import Path
 from PySide6.QtCore import QThread, Signal
 
 from app.core.video_generator import VideoGenerator
+from app.core.transfer_history import TransferHistoryDB, TransferRecord
+import time
+from datetime import datetime
 
 
 class VideoGenWorker(QThread):
@@ -24,6 +27,8 @@ class VideoGenWorker(QThread):
         self.generator = VideoGenerator(fps=10.0, qr_version=None)
 
     def run(self) -> None:
+        start_time = time.time()
+        db = TransferHistoryDB()
         try:
             out_path = self.generator.generate(
                 file_path=self.file_path,
@@ -34,11 +39,35 @@ class VideoGenWorker(QThread):
                 on_progress=lambda current, total: self.progress.emit(current, total),
                 is_cancelled=lambda: self._is_cancelled
             )
+            duration = time.time() - start_time
+            size = self.file_path.stat().st_size if self.file_path.exists() else 0
+            db.log_transfer(TransferRecord(
+                id=None, transfer_id="video-gen", filename=self.file_path.name,
+                direction="send", mode="video", status="success",
+                size_bytes=size, timestamp=datetime.now().isoformat(),
+                duration_seconds=duration, error_message=""
+            ))
             self.finished_success.emit(out_path)
             
         except InterruptedError:
+            duration = time.time() - start_time
+            size = self.file_path.stat().st_size if self.file_path.exists() else 0
+            db.log_transfer(TransferRecord(
+                id=None, transfer_id="video-gen", filename=self.file_path.name,
+                direction="send", mode="video", status="cancelled",
+                size_bytes=size, timestamp=datetime.now().isoformat(),
+                duration_seconds=duration, error_message="Cancelled by user"
+            ))
             self.finished_error.emit("Video generation cancelled.")
         except Exception as e:
+            duration = time.time() - start_time
+            size = self.file_path.stat().st_size if self.file_path.exists() else 0
+            db.log_transfer(TransferRecord(
+                id=None, transfer_id="video-gen", filename=self.file_path.name,
+                direction="send", mode="video", status="failed",
+                size_bytes=size, timestamp=datetime.now().isoformat(),
+                duration_seconds=duration, error_message=str(e)
+            ))
             self.finished_error.emit(str(e))
 
     def cancel(self) -> None:

@@ -10,6 +10,9 @@ from PySide6.QtCore import QThread, Signal
 from app.core.protocol.transfer_session import TransferSession
 from app.core.protocol.transports.live_transport import LiveQRTransport
 from app.core.chunker import FileMetadata
+from app.core.transfer_history import TransferHistoryDB, TransferRecord
+import time
+from datetime import datetime
 
 
 class SecureReceiverWorker(QThread):
@@ -54,16 +57,16 @@ class SecureReceiverWorker(QThread):
             from app.core.protocol.secure_protocol import SecureProtocol
             self.protocol = SecureProtocol(transport=transport)
             
+            self.start_time = time.time()
+            self.db = TransferHistoryDB()
+            
             def handle_metadata(meta):
                 self.metadata_received.emit(meta)
-                # Wait for user logic might require a threading.Event, 
-                # but for now assume always accept or the UI handles it separately.
-                # In a real app we'd pause the thread and wait for a signal.
-                # For this simplified worker, we just return True to proceed.
                 return True
                 
             def handle_complete(path: str):
                 output_path = Path(path)
+                meta = None
                 if hasattr(self.protocol, '_last_session') and self.protocol._last_session:
                     meta = self.protocol._last_session.metadata
                     if meta.is_folder:
@@ -71,19 +74,46 @@ class SecureReceiverWorker(QThread):
                         packer = FolderPacker()
                         target_dir = self.output_dir
                         packer.unpack(output_path, target_dir)
-                        # Optionally remove the zip file
                         output_path.unlink(missing_ok=True)
                         output_path = target_dir / meta.original_folder_name
+                        
+                duration = time.time() - self.start_time
+                size = output_path.stat().st_size if output_path.exists() else 0
+                self.db.log_transfer(TransferRecord(
+                    id=None, transfer_id="secure-recv", filename=output_path.name,
+                    direction="receive", mode="secure", status="success",
+                    size_bytes=size, timestamp=datetime.now().isoformat(),
+                    duration_seconds=duration, error_message=""
+                ))
                 self.finished_success.emit(output_path)
+                
+            def handle_error(err):
+                duration = time.time() - self.start_time
+                self.db.log_transfer(TransferRecord(
+                    id=None, transfer_id="secure-recv", filename="Unknown",
+                    direction="receive", mode="secure", status="failed",
+                    size_bytes=0, timestamp=datetime.now().isoformat(),
+                    duration_seconds=duration, error_message=err
+                ))
+                self.finished_error.emit(err)
                 
             self.protocol.start_receive(
                 output_dir=self.output_dir,
                 on_progress=lambda curr, tot: self.progress.emit(curr, tot),
-                on_error=lambda err: self.finished_error.emit(err),
+                on_error=handle_error,
                 on_complete=handle_complete,
                 on_metadata=handle_metadata,
                 is_cancelled=lambda: self._is_cancelled
             )
+            
+            if self._is_cancelled:
+                duration = time.time() - self.start_time
+                self.db.log_transfer(TransferRecord(
+                    id=None, transfer_id="secure-recv", filename="Unknown",
+                    direction="receive", mode="secure", status="cancelled",
+                    size_bytes=0, timestamp=datetime.now().isoformat(),
+                    duration_seconds=duration, error_message="Cancelled by user"
+                ))
             
         except Exception as e:
             if not self._is_cancelled:
