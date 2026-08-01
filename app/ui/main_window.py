@@ -15,6 +15,9 @@ from app.ui.pages.home import HomePage
 from app.ui.pages.sender import SenderPage
 from app.ui.pages.receiver import ReceiverPage
 from app.ui.pages.video import VideoPage
+from app.ui.pages.studio import StudioPage
+from app.ui.pages.simulator import SimulatorPage
+from app.ui.pages.benchmark import BenchmarkPage
 from app.ui.pages.settings_page import SettingsPage
 from app.ui.pages.logs import LogsPage
 from app.ui.pages.about import AboutPage
@@ -86,6 +89,9 @@ class MainWindow(QMainWindow):
             "sender": SenderPage(),
             "receiver": ReceiverPage(),
             "video": VideoPage(),
+            "studio": StudioPage(),
+            "simulator": SimulatorPage(),
+            "benchmark": BenchmarkPage(),
             "settings": SettingsPage(),
             "logs": LogsPage(),
             "about": AboutPage(),
