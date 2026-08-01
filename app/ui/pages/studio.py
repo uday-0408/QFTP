@@ -37,6 +37,7 @@ class StudioPage(BasePage):
         
         self.text_input = QTextEdit()
         self.text_input.setPlaceholderText("Enter text or data here...")
+        self.text_input.setFixedHeight(120)
         self.text_input.textChanged.connect(self.update_preview)
         self.text_input.setStyleSheet(f"""
             QTextEdit {{

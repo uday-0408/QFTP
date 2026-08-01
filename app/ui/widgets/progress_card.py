@@ -17,6 +17,7 @@ class ProgressCard(QWidget):
         self._setup_ui()
 
     def _setup_ui(self) -> None:
+        self.setAttribute(Qt.WA_StyledBackground, True)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(16, 16, 16, 16)
         layout.setSpacing(12)

@@ -120,7 +120,7 @@ class DarkTheme:
         }}
         
         /* Cards/Frames */
-        QFrame {{
+        .QFrame {{
             background-color: {Colors.SURFACE_DARK.value};
             border: 1px solid {Colors.BORDER.value};
             border-radius: {Metrics.RADIUS_MD.value}px;

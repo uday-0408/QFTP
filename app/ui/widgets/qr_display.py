@@ -18,9 +18,9 @@ class QRDisplay(QLabel):
     def __init__(self, parent=None) -> None:
         super().__init__(parent)
         self.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
-        self.setMinimumSize(300, 300)
-        self.setStyleSheet(f"background-color: {Theme.BACKGROUND}; border-radius: 8px;")
+        self.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
+        self.setFixedSize(400, 400)
+        self.setStyleSheet(f"background-color: {Theme.BACKGROUND}; border: 1px solid {Theme.BORDER}; border-radius: 8px;")
         
         # Display placeholder initially
         self.setText("Waiting for video feed...")
