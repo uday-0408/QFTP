@@ -1,0 +1,22 @@
+# QR Transfer Requirements
+
+# Core Dependencies
+PySide6==6.7.0          # Qt for Python - Desktop UI
+loguru==0.7.2           # Professional logging
+python-dotenv==1.0.0    # Environment variables
+
+# Image and QR Processing
+opencv-python==4.8.1.78  # Computer vision library
+segno==1.6.1            # QR code generation
+pyzbar==0.1.9           # QR code reading
+Pillow==10.1.0          # Image processing
+numpy==1.24.3           # Numerical computing
+
+# Video Processing
+opencv-contrib-python==4.8.1.78  # Additional OpenCV modules for video
+
+# Development and Testing
+pytest==7.4.3           # Testing framework
+black==23.12.0          # Code formatting
+flake8==6.1.0           # Linting
+mypy==1.7.1             # Static type checking

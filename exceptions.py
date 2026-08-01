@@ -1,2 +1,0 @@
-class QRTransferError(Exception):
-    pass
