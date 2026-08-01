@@ -31,7 +31,7 @@ class TransferHistoryDB:
     def __init__(self, db_path: Optional[Path] = None):
         if db_path is None:
             config = get_config()
-            self.db_path = config.data_dir / "history.db"
+            self.db_path = config.output_folder / "history.db"
         else:
             self.db_path = db_path
             

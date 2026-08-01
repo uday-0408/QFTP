@@ -41,6 +41,25 @@ class Colors(Enum):
     LIGHT_BORDER = "#D0D7DE"
 
 
+class Theme:
+    """Helper class for easy access to theme colors as strings."""
+    PRIMARY = Colors.PRIMARY.value
+    PRIMARY_HOVER = Colors.PRIMARY_HOVER.value
+    BACKGROUND = Colors.BACKGROUND.value
+    SURFACE = Colors.SURFACE_DARK.value
+    SURFACE_HOVER = Colors.SURFACE_LIGHT.value
+    TEXT_PRIMARY = Colors.TEXT_PRIMARY.value
+    TEXT_SECONDARY = Colors.TEXT_SECONDARY.value
+    TEXT_MUTED = Colors.TEXT_MUTED.value
+    TEXT_DISABLED = "#484F58"
+    BORDER = Colors.BORDER.value
+    SUCCESS = Colors.SUCCESS.value
+    ERROR = Colors.ERROR.value
+    DANGER = Colors.ERROR.value
+    WARNING = Colors.WARNING.value
+    INFO = Colors.INFO.value
+
+
 class Metrics(Enum):
     """UI metrics and spacing."""
     # Spacing

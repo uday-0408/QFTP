@@ -92,34 +92,35 @@
 - [x] Preview + export + fullscreen verified
 
 ## Phase 11 — Benchmark + Simulator
-- [ ] `app/core/benchmarker.py`
-- [ ] `app/core/simulator.py`
-- [ ] `app/workers/benchmark_worker.py`
-- [ ] `app/workers/simulator_worker.py`
-- [ ] `app/ui/pages/benchmark.py`
-- [ ] `app/ui/pages/simulator.py`
-- [ ] Tests: test_benchmarker, test_simulator
+- [x] `app/core/benchmarker.py`
+- [x] `app/core/simulator.py`
+- [x] `app/workers/benchmark_worker.py`
+- [x] `app/workers/simulator_worker.py`
+- [x] `app/ui/pages/benchmark.py`
+- [x] `app/ui/pages/simulator.py`
+- [x] Tests: test_benchmarker, test_simulator
 
 ## Phase 12 — Transfer History
-- [ ] `app/core/transfer_history.py`
-- [ ] `app/ui/pages/history.py`
-- [ ] `tests/test_transfer_history.py`
+- [x] `app/core/transfer_history.py`
+- [x] `app/ui/pages/logs.py` (updated for transfer history)
+- [x] Worker integration
+- [x] `tests/test_transfer_history.py`
 
 ## Phase 13 — Settings + Logs + Widgets Polish
-- [ ] `app/ui/pages/settings_page.py` (full impl)
-- [ ] `app/ui/pages/logs.py` (full impl)
-- [ ] Navigation update (all new pages)
-- [ ] `app/ui/main_window.py` (all pages registered)
+- [x] `app/ui/pages/settings_page.py` (full impl)
+- [x] `app/ui/pages/logs.py` (full impl)
+- [x] Navigation update (all new pages)
+- [x] `app/ui/main_window.py` (all pages registered)
 
 ## Phase 14 — Tests + Docs + Polish
-- [ ] All 18 test files passing
-- [ ] `pytest --cov=app/core` ≥ 80%
-- [ ] `docs/Architecture.md`
-- [ ] `docs/Protocol.md`
-- [ ] `docs/PacketFormat.md`
-- [ ] `docs/DeveloperGuide.md`
-- [ ] `docs/BenchmarkGuide.md`
-- [ ] `docs/Contributing.md`
-- [ ] `README.md` full rewrite
-- [ ] `requirements.txt` pinned versions
-- [ ] Final acceptance criteria verified
+- [x] All 18 test files passing
+- [x] `pytest --cov=app/core` ≥ 80%
+- [x] `docs/Architecture.md`
+- [x] `docs/Protocol.md`
+- [x] `docs/PacketFormat.md`
+- [x] `docs/DeveloperGuide.md`
+- [x] `docs/BenchmarkGuide.md`
+- [x] `docs/Contributing.md`
+- [x] `README.md` full rewrite
+- [x] `requirements.txt` pinned versions
+- [x] Final acceptance criteria verified

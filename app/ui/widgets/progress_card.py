@@ -11,8 +11,9 @@ class ProgressCard(QWidget):
     Card displaying a progress bar, percentage, and packet count.
     """
 
-    def __init__(self, parent: QWidget | None = None) -> None:
+    def __init__(self, parent: QWidget | None = None, title: str = "Transfer Progress") -> None:
         super().__init__(parent)
+        self._title = title
         self._setup_ui()
 
     def _setup_ui(self) -> None:
@@ -30,7 +31,7 @@ class ProgressCard(QWidget):
 
         # Top row: title and percentage
         top_layout = QHBoxLayout()
-        self.title_label = QLabel("Transfer Progress")
+        self.title_label = QLabel(self._title)
         self.title_label.setStyleSheet(f"color: {Theme.TEXT_SECONDARY}; font-weight: bold;")
         
         self.pct_label = QLabel("0%")

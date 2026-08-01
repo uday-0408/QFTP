@@ -64,6 +64,15 @@ class BasePage(QWidget):
         """
         self.main_layout.insertWidget(self.main_layout.count() - 1, widget)
     
+    def add_layout(self, layout) -> None:
+        """
+        Add a layout to the page (before stretch).
+        
+        Args:
+            layout: Layout to add
+        """
+        self.main_layout.insertLayout(self.main_layout.count() - 1, layout)
+    
     def clear_content(self) -> None:
         """Clear all widgets from the page."""
         while self.main_layout.count() > 1:
