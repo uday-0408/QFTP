@@ -122,6 +122,9 @@ class VideoReader:
                 missing = session.total_packets - len(session.received_packets)
                 raise RuntimeError(f"Video ended abruptly. Missing {missing} packets.")
                 
+            if on_progress:
+                on_progress(session.total_packets + 1, session.total_packets + 1)
+                
             # If folder, unpack it
             meta = session.metadata
             output_path = session.output_file

@@ -118,6 +118,9 @@ class VideoGenerator:
                     
                 packet_num += 1
                 
+            if on_progress:
+                on_progress(total_packets + 1, total_packets + 1)
+                
         finally:
             writer.release()
             

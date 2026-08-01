@@ -92,6 +92,8 @@ class SecureProtocol(TransferProtocol):
                 packet_num += 1
                 
             if on_complete and not is_cancelled():
+                if on_progress:
+                    on_progress(metadata.total_packets + 1, metadata.total_packets + 1)
                 on_complete(None)
                 
         except Exception as e:
@@ -202,6 +204,8 @@ class SecureProtocol(TransferProtocol):
                         
                     if len(session.received_packets) == session.total_packets:
                         f_out.close()
+                        if on_progress:
+                            on_progress(session.total_packets + 1, session.total_packets + 1)
                         if on_complete:
                             on_complete(str(session.output_file))
                         return

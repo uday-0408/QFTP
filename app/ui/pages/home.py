@@ -1,7 +1,7 @@
 """Home page for QR Transfer application."""
 
 from PySide6.QtWidgets import QLabel, QVBoxLayout, QHBoxLayout, QFrame, QPushButton
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QFont
 
 from app.ui.pages.base_page import BasePage
@@ -10,6 +10,8 @@ from app.ui.theme import Colors
 
 class HomePage(BasePage):
     """Home page - Welcome and quick access to main features."""
+    
+    request_navigate = Signal(str)
     
     def __init__(self):
         """Initialize the home page."""
@@ -98,6 +100,7 @@ class HomePage(BasePage):
                 padding: 8px 24px;
             }}
         """)
+        send_btn.clicked.connect(lambda: self.request_navigate.emit("sender"))
         buttons_layout.addWidget(send_btn)
         
         receive_btn = QPushButton("Receive File")
@@ -110,7 +113,15 @@ class HomePage(BasePage):
                 padding: 8px 24px;
             }}
         """)
+        receive_btn.clicked.connect(lambda: self.request_navigate.emit("receiver"))
         buttons_layout.addWidget(receive_btn)
+        
+        video_btn = QPushButton("Video Transfer")
+        video_btn.setMinimumHeight(40)
+        video_btn.setProperty("secondary", True)
+        video_btn.setStyleSheet(receive_btn.styleSheet())
+        video_btn.clicked.connect(lambda: self.request_navigate.emit("video"))
+        buttons_layout.addWidget(video_btn)
         
         buttons_layout.addStretch()
         self.main_layout.addLayout(buttons_layout)

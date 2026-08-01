@@ -101,6 +101,10 @@ class MainWindow(QMainWindow):
         for page_name, page_widget in self.pages.items():
             self.stacked_widget.addWidget(page_widget)
             logger.debug(f"Page added: {page_name}")
+            
+        # Connect home page signals
+        if "home" in self.pages:
+            self.pages["home"].request_navigate.connect(self.navigation_bar.select_page)
         
         # Start with home page
         self.show_page("home")

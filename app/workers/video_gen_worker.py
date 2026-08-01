@@ -17,14 +17,14 @@ class VideoGenWorker(QThread):
     finished_success = Signal(Path)
     finished_error = Signal(str)
 
-    def __init__(self, file_path: Path, output_video: Path, is_folder: bool = False) -> None:
+    def __init__(self, file_path: Path, output_video: Path, is_folder: bool = False, fps: float = 10.0) -> None:
         super().__init__()
         self.file_path = file_path
         self.output_video = output_video
         self.is_folder = is_folder
         self._is_cancelled = False
         
-        self.generator = VideoGenerator(fps=10.0, qr_version=None)
+        self.generator = VideoGenerator(fps=fps, qr_version=None)
 
     def run(self) -> None:
         start_time = time.time()

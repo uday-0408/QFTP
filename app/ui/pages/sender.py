@@ -61,6 +61,23 @@ class SenderPage(BasePage):
         file_info_layout.addWidget(self.lbl_selected)
         file_info_layout.addWidget(self.lbl_est_time)
         
+        from PySide6.QtWidgets import QSpinBox
+        self.spin_fps = QSpinBox()
+        self.spin_fps.setRange(1, 60)
+        self.spin_fps.setValue(10)
+        self.spin_fps.setSuffix(" FPS")
+        self.spin_fps.setToolTip("Frames per second")
+        self.spin_fps.valueChanged.connect(self.update_estimated_time)
+        self.spin_fps.setStyleSheet(f"""
+            QSpinBox {{
+                background-color: {Theme.SURFACE};
+                color: {Theme.TEXT_PRIMARY};
+                border: 1px solid {Theme.BORDER};
+                padding: 4px;
+                border-radius: 4px;
+            }}
+        """)
+        
         self.combo_mode = QComboBox()
         self.combo_mode.addItems(["Live Mode (UDP)", "Secure Mode (Stop & Wait)"])
         self.combo_mode.currentIndexChanged.connect(self.update_estimated_time)
@@ -77,6 +94,7 @@ class SenderPage(BasePage):
         controls_layout.addWidget(self.btn_select)
         controls_layout.addWidget(self.btn_select_folder)
         controls_layout.addWidget(self.combo_mode)
+        controls_layout.addWidget(self.spin_fps)
         controls_layout.addLayout(file_info_layout)
         controls_layout.addStretch()
         
@@ -160,8 +178,8 @@ class SenderPage(BasePage):
             
             mode = self.combo_mode.currentIndex()
             # 0: Live Mode, 1: Secure Mode
+            fps = float(self.spin_fps.value())
             if mode == 0:
-                fps = 10.0 # Configured default in sender
                 est_seconds = total_chunks / (fps * 0.8) # 80% throughput
             else:
                 est_seconds = total_chunks * 0.2 # 200ms per chunk round trip
@@ -182,21 +200,49 @@ class SenderPage(BasePage):
         self.btn_select.setEnabled(False)
         self.btn_select_folder.setEnabled(False)
         self.combo_mode.setEnabled(False)
+        self.spin_fps.setEnabled(False)
         self.btn_start.setEnabled(False)
         self.btn_cancel.setEnabled(True)
         
         mode = self.combo_mode.currentIndex()
+        fps = float(self.spin_fps.value())
         if mode == 0:
-            self.worker = LiveSenderWorker(file_path=self.selected_file, fps=10.0, is_folder=self.is_folder)
+            self.worker = LiveSenderWorker(file_path=self.selected_file, fps=fps, is_folder=self.is_folder)
         else:
-            self.worker = SecureSenderWorker(file_path=self.selected_file, fps=10.0, is_folder=self.is_folder)
+            self.worker = SecureSenderWorker(file_path=self.selected_file, fps=fps, is_folder=self.is_folder)
             
+        import time
+        self._transfer_start_time = time.time()
+        
         self.worker.frame_ready.connect(self.qr_display.set_frame)
-        self.worker.progress.connect(self.stats_panel.update_progress)
+        self.worker.progress.connect(self.on_progress)
         self.worker.finished_success.connect(self.on_transfer_success)
         self.worker.finished_error.connect(self.on_transfer_error)
         
         self.worker.start()
+
+    def on_progress(self, current: int, total: int) -> None:
+        import time
+        if not hasattr(self, '_transfer_start_time'):
+            self._transfer_start_time = time.time()
+            
+        self.stats_panel.update_progress(current, total)
+        
+        elapsed = time.time() - self._transfer_start_time
+        if elapsed > 0:
+            from app.config import get_config
+            chunk_size = get_config().chunk_size
+            
+            packets_per_sec = current / elapsed
+            bytes_per_sec = packets_per_sec * chunk_size
+            speed_kbps = bytes_per_sec / 1024.0
+            
+            self.stats_panel.update_speed(speed_kbps)
+            
+            if packets_per_sec > 0:
+                packets_remaining = total - current
+                time_remaining = packets_remaining / packets_per_sec
+                self.stats_panel.update_time_remaining(time_remaining)
 
     def cancel_transfer(self) -> None:
         if self.worker:
@@ -217,6 +263,7 @@ class SenderPage(BasePage):
         self.btn_select.setEnabled(True)
         self.btn_select_folder.setEnabled(True)
         self.combo_mode.setEnabled(True)
+        self.spin_fps.setEnabled(True)
         self.btn_start.setEnabled(False)
         self.btn_cancel.setEnabled(False)
         self.selected_file = None

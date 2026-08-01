@@ -9,7 +9,7 @@ from PySide6.QtCore import Qt
 
 from app.ui.pages.base_page import BasePage
 from app.ui.theme import Theme
-from app.ui.widgets.progress_card import ProgressCard
+from app.ui.widgets.live_stats_panel import LiveStatsPanel
 from app.workers.video_gen_worker import VideoGenWorker
 from app.workers.video_read_worker import VideoReadWorker
 from app.ui.dialogs.metadata_preview import MetadataPreviewDialog
@@ -59,8 +59,26 @@ class VideoPage(BasePage):
             
         self.lbl_gen_selected = QLabel("No source selected")
         self.lbl_gen_selected.setStyleSheet(f"color: {Theme.TEXT_SECONDARY};")
+        
+        from PySide6.QtWidgets import QSpinBox
+        self.spin_gen_fps = QSpinBox()
+        self.spin_gen_fps.setRange(1, 60)
+        self.spin_gen_fps.setValue(10)
+        self.spin_gen_fps.setSuffix(" FPS")
+        self.spin_gen_fps.setToolTip("Target Video FPS")
+        self.spin_gen_fps.setStyleSheet(f"""
+            QSpinBox {{
+                background-color: {Theme.SURFACE};
+                color: {Theme.TEXT_PRIMARY};
+                border: 1px solid {Theme.BORDER};
+                padding: 4px;
+                border-radius: 4px;
+            }}
+        """)
+        
         controls.addWidget(self.lbl_gen_selected)
         controls.addStretch()
+        controls.addWidget(self.spin_gen_fps)
         
         self.btn_start_gen = QPushButton("Generate Video")
         self.btn_start_gen.setEnabled(False)
@@ -76,7 +94,7 @@ class VideoPage(BasePage):
         layout.addLayout(controls)
         
         # Progress
-        self.gen_progress = ProgressCard(title="Generation Progress")
+        self.gen_progress = LiveStatsPanel()
         layout.addWidget(self.gen_progress)
         layout.addStretch()
         
@@ -124,7 +142,7 @@ class VideoPage(BasePage):
         layout.addLayout(out_controls)
         
         # Progress
-        self.read_progress = ProgressCard(title="Extraction Progress")
+        self.read_progress = LiveStatsPanel()
         layout.addWidget(self.read_progress)
         layout.addStretch()
         
@@ -160,12 +178,28 @@ class VideoPage(BasePage):
         self.gen_worker = VideoGenWorker(
             file_path=self.gen_source,
             output_video=Path(out_path),
-            is_folder=self.gen_is_folder
+            is_folder=self.gen_is_folder,
+            fps=float(self.spin_gen_fps.value())
         )
-        self.gen_worker.progress.connect(self.gen_progress.update_progress)
+        import time
+        self._gen_start_time = time.time()
+        self.gen_worker.progress.connect(self.on_gen_progress)
         self.gen_worker.finished_success.connect(self.on_gen_success)
         self.gen_worker.finished_error.connect(self.on_gen_error)
         self.gen_worker.start()
+        
+    def on_gen_progress(self, current: int, total: int) -> None:
+        import time
+        self.gen_progress.update_progress(current, total)
+        elapsed = time.time() - getattr(self, '_gen_start_time', time.time())
+        if elapsed > 0:
+            from app.config import get_config
+            chunk_size = get_config().chunk_size
+            packets_per_sec = current / elapsed
+            bytes_per_sec = packets_per_sec * chunk_size
+            self.gen_progress.update_speed(bytes_per_sec / 1024.0)
+            if packets_per_sec > 0:
+                self.gen_progress.update_time_remaining((total - current) / packets_per_sec)
         
     def on_gen_success(self, path: Path) -> None:
         self.lbl_gen_selected.setText(f"Success! Saved to {path.name}")
@@ -201,11 +235,26 @@ class VideoPage(BasePage):
             video_path=self.read_source,
             output_dir=self.read_outdir
         )
-        self.read_worker.progress.connect(self.read_progress.update_progress)
+        import time
+        self._read_start_time = time.time()
+        self.read_worker.progress.connect(self.on_read_progress)
         self.read_worker.metadata_received.connect(self.on_metadata_received)
         self.read_worker.finished_success.connect(self.on_read_success)
         self.read_worker.finished_error.connect(self.on_read_error)
         self.read_worker.start()
+        
+    def on_read_progress(self, current: int, total: int) -> None:
+        import time
+        self.read_progress.update_progress(current, total)
+        elapsed = time.time() - getattr(self, '_read_start_time', time.time())
+        if elapsed > 0:
+            from app.config import get_config
+            chunk_size = get_config().chunk_size
+            packets_per_sec = current / elapsed
+            bytes_per_sec = packets_per_sec * chunk_size
+            self.read_progress.update_speed(bytes_per_sec / 1024.0)
+            if packets_per_sec > 0:
+                self.read_progress.update_time_remaining((total - current) / packets_per_sec)
         
     def on_metadata_received(self, metadata) -> None:
         dialog = MetadataPreviewDialog(metadata, self)
