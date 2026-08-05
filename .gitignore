@@ -1,0 +1,60 @@
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+virtual_envirment/
+ENV/
+
+# Packaging / build artifacts
+build/
+dist/
+*.egg-info/
+*.spec
+*.whl
+pip-wheel-metadata/
+
+# Test, coverage, and profiling outputs
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+.pyre/
+
+# Logs and runtime outputs
+*.log
+logs/
+*.tmp
+*.temp
+*.bak
+*.orig
+
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Qt / PySide6 generated files
+*.pro.user
+*.qrc.py
+
+# Application-generated data
+output/
+out/
+generated/
+exports/
+
+# Jupyter notebooks checkpoints
+.ipynb_checkpoints/
